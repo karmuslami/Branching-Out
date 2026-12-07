@@ -18,7 +18,10 @@ def filter_users_by_age(users, age):
     :param age: Filter attribute
     :return: List of filtered users as dictionaries
     """
-    return [user for user in users if user.get("age") == age]
+    if age.isdigit():
+        return [user for user in users if user.get("age") == int(age)]
+    else:
+        return []
 
 
 def filter_users_by_email(users, email):
@@ -51,8 +54,17 @@ def main():
     """
     Main function handling the user inputs and calling the filter function.
     """
-    with open("users.json", "r") as file:
-        users = json.load(file)
+    try:
+        with open("users.json", "r", encoding="utf-8") as file:
+            users = json.load(file)
+
+    except FileNotFoundError:
+        print("File users.json not found!")
+        return
+
+    except json.JSONDecodeError:
+        print("Invalid JSON file users.json!")
+        return
 
     filter_option = input("What would you like to filter by? (name, email, age): ").strip().lower()
     filter_results = []  #list of user dictionaries
@@ -62,7 +74,7 @@ def main():
         filter_results = filter_users_by_name(users, name_to_search)
     elif filter_option == "age":
         age_to_search = input("Enter an age to filter users: ").strip()
-        filter_results = filter_users_by_age(users, int(age_to_search))
+        filter_results = filter_users_by_age(users, age_to_search)
     elif filter_option == "email":
         email_to_search = input("Enter an email to filter users: ").strip()
         filter_results = filter_users_by_email(users, email_to_search)
